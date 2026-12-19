@@ -2,7 +2,8 @@
 
 Personal site — [thorve-shubham.github.io](https://thorve-shubham.github.io)
 
-Hand-written HTML and CSS. No framework, no npm, no build step, no dev server.
+Hand-written HTML and CSS, and a WebGL scene written from scratch. No framework, no npm,
+no build step, no dependencies.
 
 ## Preview locally
 
@@ -10,9 +11,13 @@ Hand-written HTML and CSS. No framework, no npm, no build step, no dev server.
 open index.html
 ```
 
-That's it. Everything is relative-pathed and the JavaScript is a classic script
-(no ES modules, no `fetch`), so the page works opened straight off the
-filesystem over `file://`.
+Everything is relative-pathed and both scripts are classic scripts (no ES modules, no
+`fetch`), so the page works opened straight off the filesystem over `file://`. To test
+it exactly as GitHub Pages serves it:
+
+```
+python3 -m http.server 8000   # then open http://localhost:8000
+```
 
 ## Deploy
 
@@ -20,40 +25,81 @@ filesystem over `file://`.
 git add -A && git commit -m "…" && git push
 ```
 
-This is a GitHub Pages **user site**, so the root of `master` is served
-directly — no Actions workflow and no `gh-pages` branch. Live in under a minute;
-hard-refresh (<kbd>⌘⇧R</kbd>) to get past the CDN cache.
+This is a GitHub Pages **user site**, so the root of `master` is served directly — no
+Actions workflow and no `gh-pages` branch. Live in under a minute; hard-refresh
+(<kbd>⌘⇧R</kbd>) to get past the CDN cache.
 
 ## Layout
 
 ```
 index.html            the whole page — content is hand-written here
-styles/tokens.css     design tokens: colour, type, space, motion
-styles/main.css       reset, layout, components, responsive, print
-js/site.js            scroll-spy, scroll reveals, mobile nav
-assets/               portrait, résumé PDF, favicon, social card
+styles/tokens.css     palette, type, @font-face, spacing
+styles/main.css       layout, components, responsive, reduced motion, print
+js/site.js            scroll "director", impact readout, motion control, nav
+js/scene.js           the WebGL scene (shaders, camera shots, quality tiers)
+fonts/                Mona Sans + Martian Mono, self-hosted and subset (OFL)
+assets/               portrait, résumé PDF, favicon, social card (og.jpg)
 .nojekyll             tells GitHub Pages to skip its Jekyll pass
 ```
 
-## Editing
+## How the page works
 
-**Content** lives directly in `index.html`, in numbered sections (`001` hero
-through `008` contact). It is deliberately not generated from a JS data file —
-recruiters find this page through search, and hand-written markup is what
-crawlers actually index.
+The page is one continuous camera move through the systems it describes. A fixed
+`<canvas>` sits behind the text; every particle in it is an "event", and the vertex
+shader places each one in a **formation** that matches the section beside it:
 
-**Colour and type** are all in `styles/tokens.css`. The palette is authored in
-OKLCH at a single hue (125°) sampled from the hoodie collar in the portrait, so
-changing `--accent` re-tints the whole page coherently. Every text/background
-pair in there is measured against WCAG AA — if you change a lightness value,
-re-check the contrast.
+| Section         | `data-shot`   | What the scene shows                                        |
+|-----------------|---------------|-------------------------------------------------------------|
+| Hero            | `hero`        | six Kafka partitions streaming downstream                   |
+| Impact          | `impact`      | a consumer group backing up, then clearing (scroll-scrubbed) |
+| Numbers         | `numbers`     | the same stream from above, at full speed                   |
+| Migration       | `migration`   | four on-prem racks cutting over, rack by rack, to 3 regions |
+| Observability   | `observe`     | per-API traffic as live ridgelines                          |
+| Experience      | `experience`  | the career as a log; the record you're reading lights up    |
+| Projects → Edu  | `projects` …  | loose events at rest, out of focus                          |
+| Contact         | `contact`     | all six partitions spiralling down into one inbox           |
 
-**Résumé**: replace `assets/Shubham-Thorve-Resume.pdf`, keeping the filename
-(no spaces — they break URLs).
+`site.js` turns scroll position into a few numbers (`ST.state.shot`, `jam`, `migrate`,
+`cursor`) and `scene.js` reads them every frame. Nothing per-particle runs on the CPU.
 
-## Regenerating the derived images
+**Editing content** is still just editing `index.html`. Each `<section>` with a
+`data-shot` is one camera shot, in order; `data-caption` is the line the live readout
+shows for it. To retarget a shot, edit its entry in `SHOTS` in `js/scene.js` — you can
+experiment live from the browser console:
 
-`assets/portrait.jpg`, `assets/portrait.webp` and `assets/og.png` are generated
-from the original 640×640 photo with Pillow. The source photo is not in the
-repo. Only needed if the photo changes — the geometry of the portrait's radial
-edge fade is documented in `styles/main.css` and mirrored in the card generator.
+```js
+Object.assign(ST.scene.shots.hero, { pos: [-14, 4, -7], fov: 38 }); ST.scene.redraw();
+```
+
+**Colour and type** live in `styles/tokens.css`. The signal lime is sampled from the
+hoodie collar in the portrait; nothing else on the page is saturated. Contrast values are
+noted inline there.
+
+## Resilience
+
+| Situation                              | What happens                                              |
+|----------------------------------------|-----------------------------------------------------------|
+| No JavaScript                          | full content, static                                      |
+| No WebGL / shader failure              | canvas removed, CSS atmosphere stays                      |
+| Slow GPU                               | quality steps down automatically (points, then resolution)|
+| Still slow at the lowest tier          | ambient motion stops; the scene only redraws on scroll    |
+| `prefers-reduced-motion`               | motion off by default; shots dissolve instead of flying   |
+| Tab hidden                             | rendering stops                                           |
+| GPU context lost                       | everything is rebuilt on restore                          |
+| Print                                  | a clean black-on-white résumé layout                      |
+| Windows high contrast (forced colours) | scene hidden                                              |
+
+The bottom-right readout reports the scene's own frame rate, point count and quality
+tier, with a **Pause motion** button (also in the phone menu and the footer). The choice
+is remembered.
+
+Debug switches: `?gl=force` (allow software WebGL), `?tier=high|medium|low|minimal`,
+`?t=12` (freeze the clock at 12 s for repeatable screenshots).
+
+## Regenerating assets
+
+- **Social card** — `assets/og.jpg` is a 1200×630 screenshot of the hero (headless Chrome,
+  `?gl=force&t=14&tier=high`, nav and buttons hidden).
+- **Fonts** — subset to Latin with `pyftsubset`; Mona Sans is also limited to
+  `wdth 100–125, wght 380–860` with `fontTools.varLib.instancer` (98 KB → 64 KB).
+- **Résumé** — replace `assets/Shubham-Thorve-Resume.pdf`, keeping the filename.
