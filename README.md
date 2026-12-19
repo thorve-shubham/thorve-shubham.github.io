@@ -26,8 +26,11 @@ git add -A && git commit -m "…" && git push
 ```
 
 This is a GitHub Pages **user site**, so the root of `master` is served directly — no
-Actions workflow and no `gh-pages` branch. Live in under a minute; hard-refresh
-(<kbd>⌘⇧R</kbd>) to get past the CDN cache.
+Actions workflow and no `gh-pages` branch. Live in under a minute.
+
+**When you change a CSS or JS file, bump its `?v=` in `index.html`.** Pages lets
+browsers cache those files for 10 minutes; without a new version a returning visitor
+can get the new page with the old stylesheet or script.
 
 ## Layout
 
@@ -62,6 +65,11 @@ shader places each one in a **formation** that matches the section beside it:
 `site.js` turns scroll position into a few numbers (`ST.state.shot`, `jam`, `migrate`,
 `cursor`) and `scene.js` reads them every frame. Nothing per-particle runs on the CPU.
 
+The light is drawn additively, then drawn again at quarter resolution, blurred, and
+added back on top — a cheap bloom that makes dense light radiate (`GLOW` in
+`scene.js`). Distant particles cool toward blue against the night background, so the
+warm events read as warm.
+
 **Editing content** is still just editing `index.html`. Each `<section>` with a
 `data-shot` is one camera shot, in order; `data-caption` is the line the live readout
 shows for it. To retarget a shot, edit its entry in `SHOTS` in `js/scene.js` — you can
@@ -71,17 +79,18 @@ experiment live from the browser console:
 Object.assign(ST.scene.shots.hero, { pos: [-14, 4, -7], fov: 38 }); ST.scene.redraw();
 ```
 
-**Colour and type** live in `styles/tokens.css`. The signal lime is sampled from the
-hoodie collar in the portrait; nothing else on the page is saturated. Contrast values are
-noted inline there.
+**Colour and type** live in `styles/tokens.css`: a blue-hour night with warm tungsten
+light, and one saturated colour, the signal lime (sampled from the hoodie collar in the
+portrait). Contrast values are noted inline there.
 
 ## Resilience
 
 | Situation                              | What happens                                              |
 |----------------------------------------|-----------------------------------------------------------|
 | No JavaScript                          | full content, static                                      |
+| No GPU acceleration                    | software WebGL at the lowest tier, still animated         |
 | No WebGL / shader failure              | canvas removed, CSS atmosphere stays                      |
-| Slow GPU                               | quality steps down automatically (points, then resolution)|
+| Slow GPU                               | quality steps down on the median frame time of 2 s windows (load hitches ignored), and back up when there's headroom |
 | Still slow at the lowest tier          | ambient motion stops; the scene only redraws on scroll    |
 | `prefers-reduced-motion`               | motion off by default; shots dissolve instead of flying   |
 | Tab hidden                             | rendering stops                                           |
