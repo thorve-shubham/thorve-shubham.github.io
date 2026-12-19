@@ -16,9 +16,17 @@
    a handful of uniforms; site.js turns scroll position into a "shot" value
    that decides which two formations are blended and where the camera sits.
 
+   Light: particles are drawn additively, then drawn again at quarter
+   resolution, blurred and added back on top: a cheap bloom that makes dense
+   light radiate. Far particles cool toward blue (aerial perspective) against
+   a deep blue night, so the warm tungsten events read as warm.
+
    Resilience, roughly in order of how often each case comes up:
-     - no WebGL, blocked context, shader failure  -> the CSS atmosphere stays
-     - slow GPU        -> quality steps down: fewer points, lower resolution
+     - no hardware GL  -> software GL at the lowest tier, still animated
+     - no WebGL at all, shader failure            -> the CSS atmosphere stays
+     - slow GPU        -> quality steps down on the median frame time of a
+                          2 s window (load hitches don't count) and steps back
+                          up when there's headroom; a failed step up locks
      - reduced motion  -> no ambient animation; shots crossfade, never fly
      - hidden tab      -> rendering stops
      - context loss    -> everything is rebuilt on restore
@@ -72,6 +80,7 @@
   }
 
   var tier = startTier();
+  var ceiling = tier;          // best tier this device may climb back to
   var MAX = TIERS[tier].count;
   var NODES = 1200;            // indices [0, NODES) carry a node slot
 
@@ -105,7 +114,7 @@
     '  vec2 g = (uv - u_glow.xy) * vec2(u_res.x / u_res.y, 1.0);',
     '  c += u_glowCol * u_glow.z * exp(-dot(g, g) * 2.4);',
     '  vec2 v = uv - 0.5;',
-    '  c *= 1.0 - dot(v, v) * 1.15;',
+    '  c *= 1.0 - dot(v, v) * 1.05;',
     // film grain, which doubles as dither so the dark gradient never bands
     '  c += (hash(gl_FragCoord.xy + u_seed) - 0.5) * u_grain;',
     '  gl_FragColor = vec4(max(c, 0.0), 1.0);',
@@ -140,8 +149,9 @@
 
     'const float PI = 3.14159265;',
     'const float TAU = 6.2831853;',
-    'const vec3 WARM = vec3(1.0, 0.80, 0.58);',
+    'const vec3 WARM = vec3(1.0, 0.68, 0.36);',
     'const vec3 LIME = vec3(0.74, 0.95, 0.30);',
+    'const vec3 COOL = vec3(0.55, 0.72, 1.0);',
 
     /* ---- 0 pipeline: six partitions, a consumer group at x = 0 ---------- */
     'vec3 lane(float x, float l) {',
@@ -157,7 +167,7 @@
     '    col = vec4(LIME * (0.3 + 1.5 * busy) * u_gate, 1.2);',
     '    return lane(0.0, pod) + o;',
     '  }',
-    '  float speed = 0.02 * (0.85 + 0.3 * fract(l * 0.618 + 0.3));',
+    '  float speed = 0.034 * (0.85 + 0.3 * fract(l * 0.618 + 0.3));',
     '  float batch = floor(s.y * 96.0) / 96.0;',            // poll batches
     '  float u = fract(batch + s.z * 0.0045 + u_flow * speed);',
     // Backpressure: when consumers fall behind, 72% of in-flight events are
@@ -222,7 +232,7 @@
     'vec3 telemetry(vec4 s, out vec4 col) {',
     '  float row = floor(s.x * 14.0);',
     '  float x = (s.y - 0.5) * 8.6;',
-    '  float t = u_time * 0.5;',
+    '  float t = u_time * 0.7;',
     '  float xs = x * 0.8 - t + row * 3.1;',
     '  float w = 0.22 * sin(xs * 1.1) + 0.13 * sin(xs * 2.7 + row) + 0.06 * sin(xs * 6.1 + row * 2.0);',
     '  float c = mod(row * 2.37 + t * 0.9, 22.0) - 11.0;',
@@ -258,6 +268,8 @@
     '    p.z += (fract(s.y * 7.3) - 0.5) * 4.0 - 0.5;',
     '    written *= 0.4;',
     '  }',
+    // records newer than the one being read are already consumed: they dim
+    '  written *= mix(0.12, 1.0, smoothstep(offX(u_cursor) - 3.0, offX(u_cursor) - 0.6, x));',
     '  col = vec4(WARM * mix(0.03, 0.75, written), 1.0);',
     '  return p;',
     '}',
@@ -267,8 +279,10 @@
     '  vec3 p = (s.xyz - 0.5) * vec3(30.0, 17.0, 34.0) + vec3(0.0, 0.0, -9.0);',
     '  float t = u_time * 0.06;',
     '  p += vec3(sin(t + s.w * 40.0), sin(t * 1.3 + s.x * 30.0), cos(t * 0.9 + s.y * 20.0)) * 0.6;',
-    '  float b = 0.35 + 0.9 * fract(s.w * 9.17);',
-    '  col = vec4((fract(s.w * 31.7) > 0.93 ? LIME : WARM) * b, 1.0);',
+    '  float lamp = step(0.9, fract(s.w * 9.17));',            // one in ten is a light, the rest is haze
+    '  float b = mix(0.16, 2.4, lamp) * (0.7 + 0.6 * fract(s.z * 5.7));',
+    '  float k = fract(s.w * 31.7);',
+    '  col = vec4((k > 0.92 ? LIME : (k > 0.62 ? COOL : WARM)) * b, mix(1.0, 3.2, lamp));',
     '  return p;',
     '}',
 
@@ -281,7 +295,7 @@
     '    return center + d;',
     '  }',
     '  float arm = floor(s.x * 6.0);',                        // one arm per partition
-    '  float p = fract(s.y + u_time * 0.03 * (0.7 + 0.6 * s.z));',   // 0 at the rim, 1 at the core
+    '  float p = fract(s.y + u_time * 0.045 * (0.7 + 0.6 * s.z));',  // 0 at the rim, 1 at the core
     '  float r = mix(3.6, 0.24, pow(p, 0.85));',
     '  float th = arm * TAU / 6.0 + 1.8 * log(3.6 / r) + (s.w - 0.5) * 0.32;',
     '  vec3 q = vec3(cos(th) * r, (s.z - 0.5) * 0.06 * (1.0 + r), sin(th) * r);',
@@ -303,7 +317,7 @@
     '  vec3 p = vec3((s.x - 0.5) * 50.0, (fract(s.y * 3.7) - 0.5) * 26.0, (fract(s.z * 5.3) - 0.5) * 52.0 - 6.0);',
     '  float t = u_time * 0.05;',
     '  p += vec3(sin(t + s.y * 20.0), cos(t * 1.1 + s.z * 17.0), sin(t * 0.9 + s.x * 13.0)) * 0.5;',
-    '  col = vec4(WARM * (0.16 + 0.34 * fract(s.y * 11.3)), 0.9);',
+    '  col = vec4(mix(WARM, COOL, 0.6) * (0.18 + 0.38 * fract(s.y * 11.3)), 0.9);',
     '  return p;',
     '}',
 
@@ -355,8 +369,30 @@
     '  float energy = clamp((b * b) / (fs * fs) * 1.6, 0.035, 1.0);',
     '  float near = smoothstep(0.6, 2.5, depth);',
     '  float fog = exp(-depth * 0.02);',
-    '  v_col = col.rgb * u_gain * energy * near * fog;',
+    '  float air = 1.0 - exp(-depth * 0.04);',
+    '  vec3 lit = mix(col.rgb, COOL * dot(col.rgb, vec3(0.3, 0.5, 0.2)), air * 0.55);',
+    '  v_col = lit * u_gain * energy * near * fog;',
     '  v_blur = clamp(c / max(size, 0.001), 0.0, 1.0);',
+    '}'
+  ].join('\n');
+
+  /* Separable 9-tap Gaussian (five linear samples). The last pass writes
+     straight to the screen, upsampling as it goes, and adds itself on top. */
+  var FS_BLUR = [
+    'precision mediump float;',
+    'uniform sampler2D u_tex;',
+    'uniform vec2 u_texel;',
+    'uniform vec2 u_res;',
+    'uniform float u_gain;',
+    'uniform float u_threshold;',
+    'void main() {',
+    '  vec2 uv = gl_FragCoord.xy / u_res;',
+    '  vec3 c = texture2D(u_tex, uv).rgb * 0.2270270;',
+    '  c += texture2D(u_tex, uv + u_texel * 1.3846154).rgb * 0.3162162;',
+    '  c += texture2D(u_tex, uv - u_texel * 1.3846154).rgb * 0.3162162;',
+    '  c += texture2D(u_tex, uv + u_texel * 3.2307692).rgb * 0.0702703;',
+    '  c += texture2D(u_tex, uv - u_texel * 3.2307692).rgb * 0.0702703;',
+    '  gl_FragColor = vec4(max(c - u_threshold, 0.0) * u_gain, 1.0);',
     '}'
   ].join('\n');
 
@@ -391,7 +427,7 @@
                   shift: [0.40, 0.0], mshift: [0.0, 0.5], mgain: 0.8, glow: [0.75, 0.70, 0.08] },
     observe:    { f: 2, pos: [0.0, 5.2, 12.5], tgt: [0.0, 0.4, 0.0], fov: 38, ap: 10, gain: 0.9,
                   shift: [0.46, 0.0], mshift: [0.0, 0.5], mgain: 0.8, glow: [0.72, 0.50, 0.06] },
-    experience: { f: 3, log: true, logPos: [-5.2, 1.3, 3.9], logTgt: [1.6, 0.0, -0.3], fov: 40, ap: 14, gain: 0.85,
+    experience: { f: 3, log: true, logPos: [-5.0, 1.7, -5.4], logTgt: [2.6, 0.0, 0.3], fov: 40, ap: 14, gain: 0.75,
                   shift: [0.56, 0.0], mshift: [0.0, 0.5], mgain: 0.5, glow: [0.70, 0.50, 0.05] },
     projects:   { f: 4, pos: [-2.0, 0.6, 9.0], tgt: [1.0, 0.0, -8.0], fov: 46, ap: 22, focus: 5, gain: 0.8,
                   shift: [0.20, 0.0], mshift: [0.0, 0.2], mgain: 0.45, glow: [0.62, 0.60, 0.05] },
@@ -461,7 +497,9 @@
   })();
 
   /* ------------------------------------------------------------------ GL */
-  var gl = null, bg = null, pt = null, buf = {}, maxPoint = 64;
+  var gl = null, bg = null, pt = null, bl = null, buf = {}, maxPoint = 64;
+  var glow = { w: 0, h: 0, a: null, b: null }, glowOn = true;
+  var software = false;
   var lost = false, dead = false, liveMarked = false;
 
   function fail(reason) {
@@ -513,6 +551,8 @@
   function build() {
     bg = program(VS_BG, FS_BG, { a_pos: 0 });
     pt = program(VS_PT, FS_PT, { a_seed: 0, a_node: 1 });
+    bl = program(VS_BG, FS_BLUR, { a_pos: 0 });
+    glow = { w: 0, h: 0, a: null, b: null };
     buf.tri = makeBuffer(new Float32Array([-1, -1, 3, -1, -1, 3]));
     buf.seed = makeBuffer(seeds);
     buf.node = makeBuffer(nodes);
@@ -618,7 +658,10 @@
   }
 
   /* ------------------------------------------------------------- render */
-  var BG = { top: [0.020, 0.024, 0.018], mid: [0.074, 0.086, 0.058], low: [0.014, 0.016, 0.012], glow: [1.0, 0.80, 0.55] };
+  /* A blue-hour night: cool haze at the horizon, a warm sodium glow where
+     the subject is, so the tungsten events sit warm against cool. */
+  var BG = { top: [0.010, 0.016, 0.034], mid: [0.040, 0.062, 0.112], low: [0.006, 0.009, 0.018], glow: [1.0, 0.70, 0.42] };
+  var GLOW = { scale: 0.25, source: 1.7, strength: 0.95, threshold: 0.02 };
   var grainSeed = 0;
 
   function resize() {
@@ -653,8 +696,9 @@
     return o.focus;
   }
 
-  function drawPoints(o, fa, fb, mix, gainMul, count) {
+  function drawPoints(o, fa, fb, mix, gainMul, count, scale) {
     var focus = setCamera(o);
+    var px = dpr * scale;
     var tierScale = Math.pow(TIERS[0].count / count, 0.25);
     gl.useProgram(pt.p);
     um(pt, 'u_proj', proj);
@@ -670,34 +714,110 @@
     u1(pt, 'u_mix', mix);
     u1(pt, 'u_swirl', 1.0);
     u1(pt, 'u_focus', focus);
-    u1(pt, 'u_aperture', o.ap * dpr);
-    u1(pt, 'u_size', 2.1 * dpr * tierScale);
-    u1(pt, 'u_maxSize', Math.min(maxPoint, 72 * dpr));
+    u1(pt, 'u_aperture', o.ap * px);
+    u1(pt, 'u_size', 2.1 * px * tierScale);
+    u1(pt, 'u_maxSize', Math.min(maxPoint, 72 * px));
     u3(pt, 'u_ptr', sm.px, sm.py, sm.ps);
     u1(pt, 'u_aspect', W / H);
-    u1(pt, 'u_gain', o.gain * gainMul * Math.pow(TIERS[0].count / count, 0.4) * 0.42);
+    u1(pt, 'u_gain', o.gain * gainMul * Math.pow(TIERS[0].count / count, 0.4) * 0.44);
     gl.drawArrays(gl.POINTS, 0, count);
   }
 
+  /* ---- glow targets: two quarter-resolution colour buffers ------------ */
+  function makeTarget(w, h) {
+    var tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    var fb = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    var ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    if (!ok) { gl.deleteFramebuffer(fb); gl.deleteTexture(tex); return null; }
+    return { tex: tex, fb: fb };
+  }
+
+  function ensureGlow() {
+    var w = Math.max(1, Math.ceil(W * GLOW.scale)), h = Math.max(1, Math.ceil(H * GLOW.scale));
+    if (glow.a && glow.w === w && glow.h === h) return true;
+    [glow.a, glow.b].forEach(function (t) { if (t) { gl.deleteFramebuffer(t.fb); gl.deleteTexture(t.tex); } });
+    glow = { w: w, h: h, a: makeTarget(w, h), b: makeTarget(w, h) };
+    if (!glow.a || !glow.b) { glowOn = false; return false; }   // no render targets: plain additive light
+    return true;
+  }
+
+  function blur(src, dst, dx, dy, spread) {
+    var toScreen = !dst;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, toScreen ? null : dst.fb);
+    gl.viewport(0, 0, toScreen ? W : glow.w, toScreen ? H : glow.h);
+    gl.useProgram(bl.p);
+    gl.disableVertexAttribArray(1);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf.tri);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, src.tex);
+    if (bl.u.u_tex) gl.uniform1i(bl.u.u_tex, 0);
+    u2(bl, 'u_texel', dx * spread / glow.w, dy * spread / glow.h);
+    u2(bl, 'u_res', toScreen ? W : glow.w, toScreen ? H : glow.h);
+    u1(bl, 'u_gain', toScreen ? GLOW.strength : 1);
+    u1(bl, 'u_threshold', toScreen ? GLOW.threshold : 0);
+    if (toScreen) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); } else gl.disable(gl.BLEND);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  /* The particles for this frame: a morph between two formations, or, with
+     reduced motion, two still shots dissolving into each other. */
+  function drawParticles(A, B, t, i, crossfade, count, scale, gainMul) {
+    if (crossfade) {
+      drawPoints(frameShot(A, A, 0, shotA), A.f, A.f, 0, (1 - t) * gainMul, count, scale);
+      if (t > 0.001) drawPoints(frameShot(B, B, 0, shotB), B.f, B.f, 0, t * gainMul, count, scale);
+      return;
+    }
+    var fa = shotM.fa, fb = shotM.fb, mix = shotM.mix;
+    if (intro < 1 && i === 0) { fa = 4; fb = A.f; mix = smoother(intro); }   // opening: loose events condense into the stream
+    drawPoints(shotM, fa, fb, mix, (intro < 1 ? 0.35 + 0.65 * smoother(intro) : 1) * gainMul, count, scale);
+  }
+
   function render() {
-    gl.viewport(0, 0, W, H);
     var names = S.names || ['hero'], n = names.length;
     var s = clamp(sm.shot, 0, n - 1);
     var i = Math.min(Math.floor(s), n - 1), t = s - i;
     var A = shotDef(names[i]), B = shotDef(names[Math.min(i + 1, n - 1)]);
     var crossfade = S.reduced && !S.motion;
-    var te = smoother(t);
+    var count = TIERS[tier].count;
+    frameShot(A, B, crossfade ? 0 : smoother(t), shotM);
 
-    frameShot(A, B, crossfade ? 0 : te, shotM);
+    // ---- 1. glow source: the same particles at quarter resolution, blurred twice
+    var glowing = glowOn && tier < TIERS.length - 1 && ensureGlow();
+    if (glowing) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, glow.a.fb);
+      gl.viewport(0, 0, glow.w, glow.h);
+      gl.clearColor(0, 0, 0, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE);
+      bindParticles();
+      drawParticles(A, B, t, i, crossfade, count, GLOW.scale, GLOW.source);
+      blur(glow.a, glow.b, 1, 0, 1.5);
+      blur(glow.b, glow.a, 0, 1, 1.5);
+      blur(glow.a, glow.b, 1, 0, 3.2);
+    }
 
-    // ---- background
+    // ---- 2. background, straight to the screen
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, W, H);
     gl.disable(gl.BLEND);
     gl.useProgram(bg.p);
     gl.disableVertexAttribArray(1);
     gl.bindBuffer(gl.ARRAY_BUFFER, buf.tri);
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    var glow = crossfade ? [lerp(A.glow[0], B.glow[0], t), lerp(A.glow[1], B.glow[1], t), lerp(A.glow[2], B.glow[2], t)] : shotM.glow;
+    var g = crossfade ? [lerp(A.glow[0], B.glow[0], t), lerp(A.glow[1], B.glow[1], t), lerp(A.glow[2], B.glow[2], t)] : shotM.glow;
     var lift = intro < 1 ? smoother(intro) : 1;
     if (S.motion) grainSeed = (grainSeed + 17.31) % 1000;
     u2(bg, 'u_res', W, H);
@@ -705,65 +825,74 @@
     u3(bg, 'u_mid', BG.mid[0] * (0.4 + 0.6 * lift), BG.mid[1] * (0.4 + 0.6 * lift), BG.mid[2] * (0.4 + 0.6 * lift));
     u3(bg, 'u_low', BG.low[0], BG.low[1], BG.low[2]);
     u3(bg, 'u_glowCol', BG.glow[0], BG.glow[1], BG.glow[2]);
-    u3(bg, 'u_glow', glow[0], glow[1], glow[2] * lift);
+    u3(bg, 'u_glow', g[0], g[1], g[2] * lift * 1.35);
     u1(bg, 'u_horizon', W / H < 1 ? 0.62 : 0.52);
     u1(bg, 'u_seed', grainSeed);
-    u1(bg, 'u_grain', 0.028);
+    u1(bg, 'u_grain', 0.026);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-    // ---- particles
+    // ---- 3. particles
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
     bindParticles();
-    var count = TIERS[tier].count;
+    drawParticles(A, B, t, i, crossfade, count, 1, 1);
 
-    if (crossfade) {
-      // Reduced motion: two still shots dissolve into each other. Nothing flies.
-      var a = frameShot(A, A, 0, shotA);
-      drawPoints(a, A.f, A.f, 0, 1 - t, count);
-      if (t > 0.001) {
-        var b = frameShot(B, B, 0, shotB);
-        drawPoints(b, B.f, B.f, 0, t, count);
-      }
-      return;
-    }
-
-    var fa = shotM.fa, fb = shotM.fb, mix = shotM.mix;
-    if (intro < 1 && i === 0) {
-      // Opening: loose events condense into the stream.
-      fa = 4; fb = A.f; mix = smoother(intro);
-    }
-    drawPoints(shotM, fa, fb, mix, intro < 1 ? 0.35 + 0.65 * smoother(intro) : 1, count);
+    // ---- 4. glow, upsampled by the last blur and added on top
+    if (glowing) blur(glow.b, null, 0, 1, 3.2);
   }
 
   /* ------------------------------------------------------------- the loop */
   var raf = 0, last = 0;
-  var perf = { warm: 45, frames: 0, acc: 0, fps: 60, reportAt: 0 };
+  var perf = { fps: 60, reportAt: 0, settleUntil: 0, samples: [], windowStart: 0, slow: 0, fast: 0, probing: false, locked: false };
 
-  function adapt(dtMs, animating) {
+  /* Quality follows the median frame time of 2-second windows. Gaps over
+     250 ms (a tab switch, a load hitch) are not frame rates and don't count;
+     the first seconds after load, a tier change or a tab switch are skipped.
+     Two slow windows in a row step down. Three smooth windows step back up,
+     and if that step up doesn't hold, it reverts and stops trying. */
+  function stepTier(d) {
+    tier = clamp(tier + d, ceiling, TIERS.length - 1);
+    perf.settleUntil = performance.now() + 1500;
+    perf.samples.length = 0;
+    resize();
+  }
+
+  function adapt(now, dtMs, animating) {
     perf.fps = perf.fps * 0.92 + (1000 / Math.max(dtMs, 1)) * 0.08;
-    if (!animating || opts.tier) return;
-    if (perf.warm > 0) { perf.warm--; return; }
-    perf.frames++; perf.acc += dtMs;
-    if (perf.frames < 50) return;
-    var avg = perf.acc / perf.frames;
-    perf.frames = 0; perf.acc = 0;
-    if (avg > 24 && tier < TIERS.length - 1) {
-      tier++;
-      perf.warm = 30;
-      resize();
-    } else if (avg > 48 && tier === TIERS.length - 1) {
-      // Even the smallest tier can't hold ~20 fps: stop the ambient
-      // animation and only redraw on scroll, like the paused state.
-      S.lowPower = true;
-      if (ST.setMotion) ST.setMotion(false, false);
+    if (!animating || opts.tier || now < perf.settleUntil || dtMs > 250) return;
+    if (!perf.samples.length) perf.windowStart = now;
+    perf.samples.push(dtMs);
+    if (now - perf.windowStart < 2000) return;
+    var sorted = perf.samples.slice().sort(function (x, y) { return x - y; });
+    var median = sorted[sorted.length >> 1];
+    perf.samples.length = 0;
+    if (median > 22) {
+      perf.fast = 0;
+      if (perf.probing) { perf.probing = false; perf.locked = true; stepTier(1); return; }
+      if (++perf.slow < 2) return;
+      perf.slow = 0;
+      if (tier < TIERS.length - 1) stepTier(1);
+      else if (median > 40) {
+        // Even the smallest tier can't hold ~25 fps: stop the ambient
+        // animation and only redraw on scroll, like the paused state.
+        S.lowPower = true;
+        if (ST.setMotion) ST.setMotion(false, false);
+      }
+    } else {
+      perf.slow = 0;
+      perf.probing = false;
+      if (median < 18 && tier > ceiling && !perf.locked && ++perf.fast >= 3) {
+        perf.fast = 0;
+        perf.probing = true;
+        stepTier(-1);
+      }
     }
   }
 
   function report(now) {
     if (!ST.report || now < perf.reportAt) return;
     perf.reportAt = now + 500;
-    ST.report({ fps: Math.round(perf.fps), points: TIERS[tier].count, tier: TIERS[tier].name, live: S.motion });
+    ST.report({ fps: Math.round(perf.fps), points: TIERS[tier].count, tier: TIERS[tier].name + (software ? ' (software)' : ''), live: S.motion });
   }
 
   function loop(now) {
@@ -783,7 +912,7 @@
       return;
     }
     if (!liveMarked) { liveMarked = true; root.classList.add('gl-live'); S.gl = 'on'; }
-    adapt(dtMs, animating);
+    adapt(now, dtMs, animating);
     report(now);
     if (animating || settling) raf = requestAnimationFrame(loop);
     else last = 0;
@@ -813,9 +942,18 @@
       powerPreference: 'high-performance',
       failIfMajorPerformanceCaveat: !opts.force
     };
-    try {
-      gl = canvas.getContext('webgl', attrs) || canvas.getContext('experimental-webgl', attrs);
-    } catch (e) { gl = null; }
+    function context(a) {
+      try { return canvas.getContext('webgl', a) || canvas.getContext('experimental-webgl', a); } catch (e) { return null; }
+    }
+    gl = context(attrs);
+    if (!gl && !opts.force) {
+      // No hardware acceleration (switched off, or a blocklisted GPU). The
+      // software renderer can still carry the smallest tier, which beats a
+      // page with no scene at all; if it can't, adapt() stops the motion.
+      attrs.failIfMajorPerformanceCaveat = false;
+      gl = context(attrs);
+      if (gl) { software = true; tier = TIERS.length - 1; ceiling = TIERS.length - 2; }
+    }
     if (!gl) return fail('no webgl');
 
     try { build(); } catch (err) { return fail(err && err.message); }
@@ -835,7 +973,12 @@
     window.addEventListener('resize', function () { resize(); kick(); }, { passive: true });
     window.addEventListener('pointermove', onPointer, { passive: true });
     document.addEventListener('pointerout', onLeave, { passive: true });
-    document.addEventListener('visibilitychange', function () { last = 0; kick(); });
+    document.addEventListener('visibilitychange', function () {
+      last = 0;
+      perf.settleUntil = performance.now() + 1000;
+      kick();
+    });
+    perf.settleUntil = performance.now() + 2500;      // let fonts, layout and the first frames settle
     ST.subscribe(kick);
     ST.scene = { shots: SHOTS, redraw: kick };   // handle for tuning shots from the console
     kick();

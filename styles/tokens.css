@@ -1,16 +1,17 @@
 /* ==========================================================================
-   Design tokens — "night shoot"
+   Design tokens — "blue hour"
    --------------------------------------------------------------------------
-   The page is graded like a film shot at night: olive-black shadows and
-   tungsten highlights, the light coming from the events in the 3D scene.
+   The page is graded like a film shot at blue hour: a deep blue night,
+   with warm tungsten light coming from the events in the 3D scene. Warm
+   against cool is what makes the light read as light.
    The one saturated colour is the signal lime, sampled from the hoodie
    collar in assets/portrait.jpg. In the scene it marks events that have been
    processed; on the page it marks links, focus and live state. Nothing else
    gets it.
 
-   Contrast, measured on --void:  paper 16.4:1, paper-2 13.0:1,
-   khaki 7.6:1, collar 15.2:1 (all AAA). Text never sits on lime except the
-   solid button, where --void on --collar is 15.2:1.
+   Contrast, measured on --void:  paper 17.6:1, paper-2 14.1:1,
+   muted 8.3:1, collar 15.6:1 (all AAA). Text never sits on lime except the
+   solid button, where --void on --collar is 15.6:1.
    ========================================================================== */
 
 /* One variable file covers every weight and width on the page. It is
@@ -47,16 +48,16 @@
 
 :root {
   /* ---- palette ---------------------------------------------------------- */
-  --void:      #070806;   /* deepest shadow, the scene's base */
-  --haze:      #1b1f16;   /* horizon haze */
-  --paper:     #eeebdd;   /* primary text */
-  --paper-2:   #d6d3c4;   /* running text */
-  --khaki:     #a5a28e;   /* secondary text, metadata */
+  --void:      #05070c;   /* deepest shadow, the scene's base */
+  --haze:      #0f1729;   /* horizon haze */
+  --paper:     #f4f1e8;   /* primary text */
+  --paper-2:   #dbd8ce;   /* running text */
+  --muted:     #a7adb9;   /* secondary text, metadata */
   --collar:    #c8f25e;   /* the signal */
   --collar-hi: #dcff86;
   --tungsten:  #ffd7a1;   /* scene light; text never uses it */
-  --rule:        rgb(238 235 221 / 0.13);
-  --rule-strong: rgb(238 235 221 / 0.26);
+  --rule:        rgb(244 241 232 / 0.13);
+  --rule-strong: rgb(244 241 232 / 0.26);
 
   /* ---- type -------------------------------------------------------------
      Mona Sans carries everything; width is its expressive axis. Display
