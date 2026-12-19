@@ -1,588 +1,460 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>Shubham Thorve — Full-Stack Software Engineer</title>
-<meta name="description" content="Full-stack software engineer at JP Morgan Chase in Glasgow, building data observability platforms. Java 21, Spring Boot, Apache Kafka, AWS, Angular. MSc Advanced Computer Science, Distinction.">
+<title>Shubham Thorve — Full-stack software engineer</title>
+<meta name="description" content="Full-stack software engineer at JP Morgan Chase in Glasgow. Event-driven systems, Apache Kafka, Java 21 and Spring Boot 3, AWS migration with Terraform, and data observability. MSc Advanced Computer Science, Distinction.">
 <meta name="author" content="Shubham Thorve">
 <link rel="canonical" href="https://thorve-shubham.github.io/">
-<meta name="theme-color" content="#0C0D0A">
+<meta name="theme-color" content="#070806">
+<meta name="color-scheme" content="dark">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Shubham Thorve">
-<meta property="og:title" content="Shubham Thorve — Full-Stack Software Engineer">
-<meta property="og:description" content="Full-stack software engineer at JP Morgan Chase in Glasgow, building data observability platforms. Java 21, Spring Boot, Apache Kafka, AWS.">
+<meta property="og:title" content="Shubham Thorve — Full-stack software engineer">
+<meta property="og:description" content="Event-driven systems, Kafka, AWS and data observability at JP Morgan Chase in Glasgow.">
 <meta property="og:url" content="https://thorve-shubham.github.io/">
-<meta property="og:image" content="https://thorve-shubham.github.io/assets/og.png">
+<meta property="og:image" content="https://thorve-shubham.github.io/assets/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Shubham Thorve — Full-Stack Software Engineer, Glasgow UK">
+<meta property="og:image:alt" content="Shubham Thorve — full-stack software engineer, Glasgow">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Shubham Thorve — Full-Stack Software Engineer">
-<meta name="twitter:description" content="Full-stack software engineer at JP Morgan Chase in Glasgow, building data observability platforms.">
-<meta name="twitter:image" content="https://thorve-shubham.github.io/assets/og.png">
+<meta name="twitter:title" content="Shubham Thorve — Full-stack software engineer">
+<meta name="twitter:description" content="Event-driven systems, Kafka, AWS and data observability at JP Morgan Chase in Glasgow.">
+<meta name="twitter:image" content="https://thorve-shubham.github.io/assets/og.jpg">
 
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="images/title.png">
 <link rel="apple-touch-icon" href="assets/portrait.jpg">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Hanken+Grotesk:wght@400;500;600&family=Martian+Mono:wght@400;500;600&display=swap">
-
+<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.className = document.documentElement.className.replace('no-js', 'js');</script>
 <link rel="stylesheet" href="styles/tokens.css">
 <link rel="stylesheet" href="styles/main.css">
+<script defer src="js/site.js"></script>
+<script defer src="js/scene.js"></script>
 </head>
 <body>
 
 <a class="skip" href="#main">Skip to content</a>
 
-<!-- ============================ nav ============================ -->
-<header class="nav">
-  <div class="shell nav-inner">
-    <a class="mark" href="#top" aria-label="Shubham Thorve — back to top">
-      <img src="assets/portrait.jpg" width="30" height="30" alt="" decoding="async">
-      <span>Shubham&nbsp;Thorve</span>
-    </a>
+<!-- The 3D scene sits behind everything. It is decoration: every fact it
+     shows is also in the text. Without WebGL the atmosphere layer stays. -->
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="atmosphere" aria-hidden="true"></div>
+<div class="scrim" aria-hidden="true"></div>
 
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">
-      <span class="nav-toggle-label">Menu</span>
-    </button>
-
-    <nav class="nav-links" id="nav-links" aria-label="Sections">
-      <a href="#about">About</a>
+<header class="bar">
+  <div class="bar-inner">
+    <a class="wordmark" href="#top">Shubham Thorve</a>
+    <button class="menu-toggle" type="button" data-menu aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="nav" id="nav" aria-label="Sections">
+      <a href="#impact">Impact</a>
+      <a href="#migration">Work</a>
       <a href="#experience">Experience</a>
       <a href="#projects">Projects</a>
-      <a href="#skills">Skills</a>
       <a href="#contact">Contact</a>
-      <a class="btn btn-primary btn-sm" href="assets/Shubham-Thorve-Resume.pdf">
-        Résumé <span class="arw arw--dn" aria-hidden="true">↓</span>
-      </a>
+      <a class="btn btn-solid btn-small" href="assets/Shubham-Thorve-Resume.pdf">Résumé</a>
+      <button class="nav-motion" type="button" data-motion>Pause motion</button>
     </nav>
   </div>
 </header>
 
 <main id="main">
-<span id="top"></span>
 
-<!-- ============================ 001 hero ============================ -->
-<section class="hero section" aria-labelledby="hero-h">
-  <div class="shell">
-    <div class="hero-grid">
-      <div>
-        <p class="hero-eyebrow key"><span class="dot" aria-hidden="true"></span> Glasgow, United Kingdom</p>
+<!-- ============================ hero ============================ -->
+<section class="hero" id="top" data-shot="hero" data-caption="Six Kafka partitions streaming events downstream" aria-labelledby="hero-title">
+  <div class="wrap">
+    <h1 class="hero-title" id="hero-title">
+      <span class="line"><span>Shubham</span></span>
+      <span class="line"><span>Thorve</span></span>
+    </h1>
+    <p class="hero-lede">
+      Full-stack engineer at JP Morgan Chase in Glasgow. I build event-driven
+      systems that move a lot of data, and the observability that keeps them honest.
+    </p>
+    <div class="actions">
+      <a class="btn btn-solid" href="assets/Shubham-Thorve-Resume.pdf">Download résumé</a>
+      <a class="btn" href="mailto:thorveshubham@gmail.com">Email me</a>
+    </div>
+  </div>
+</section>
 
-        <h1 id="hero-h">Shubham<br>Thorve<em>.</em></h1>
+<!-- ============================ impact ============================ -->
+<section class="impact" id="impact" data-shot="impact" data-caption="A consumer group falling behind, then catching up" aria-labelledby="impact-title">
+  <div class="impact-track" data-track>
+    <div class="impact-stage">
+      <div class="wrap">
+        <div class="col">
+          <h2 class="title" id="impact-title">100,000 events. 45&nbsp;minutes became&nbsp;17.</h2>
 
-        <p class="hero-lead">
-          Full-stack engineer at <strong>JP Morgan Chase</strong>, building data
-          observability for platforms that process 100k events a run.
-          Java, Spring Boot, Kafka, and the AWS underneath them.
-        </p>
+          <div class="readout" data-readout aria-hidden="true">
+            <p class="readout-figure"><span class="readout-num" data-minutes>17</span><span class="readout-unit">min</span></p>
+            <div class="meters">
+              <div class="meter"><span>Before</span><span class="meter-track"><span class="meter-fill"></span></span><span class="meter-val">45 min</span></div>
+              <div class="meter"><span>After</span><span class="meter-track"><span class="meter-fill meter-after" data-after></span></span><span class="meter-val"><span data-minutes-label>17</span> min</span></div>
+            </div>
+          </div>
 
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="assets/Shubham-Thorve-Resume.pdf">
-            Download résumé <span class="arw arw--dn" aria-hidden="true">↓</span>
-          </a>
-          <a class="btn btn-ghost" href="#experience">
-            View experience <span class="arw" aria-hidden="true">→</span>
-          </a>
-          <a class="btn btn-ghost" href="https://github.com/thorve-shubham" target="_blank" rel="noopener">
-            GitHub <span class="arw" aria-hidden="true">→</span>
-          </a>
+          <p class="body">
+            A platform-wide Kafka consumer throughput bottleneck was slowing every run
+            through our Java 21 and Spring Boot 3 event-driven services. I diagnosed and
+            fixed it: end-to-end processing of 100,000 events went from about 45 minutes
+            to 17, 62% faster.
+          </p>
         </div>
       </div>
+    </div>
+  </div>
 
-      <!-- right column carries substance, not ornament -->
-      <dl class="hero-now">
-        <div class="row">
-          <dt class="key">Currently</dt>
-          <dd class="val">JP Morgan Chase</dd>
-          <dd class="sub">Associate Software Engineer&nbsp;II</dd>
+</section>
+
+<!-- ============================ numbers ============================ -->
+<section class="numbers" id="numbers" data-shot="numbers" data-nav="impact" data-caption="The same six partitions, at full speed" aria-labelledby="numbers-title">
+  <div class="wrap figures-wrap">
+    <h2 class="subtitle" id="numbers-title">More numbers I can point at</h2>
+    <ul class="figures">
+      <li>
+        <p class="fig">0</p>
+        <p>records lost moving on-prem MongoDB to a multi-region Atlas cluster.</p>
+        <p class="src">JP Morgan Chase</p>
+      </li>
+      <li>
+        <p class="fig">~10</p>
+        <p>engineers using my agentic engineering workflow as their group standard.</p>
+        <p class="src">JP Morgan Chase</p>
+      </li>
+      <li>
+        <p class="fig">−26%</p>
+        <p>Kanban triage time, so issues reached a fix sooner.</p>
+        <p class="src">BMC Software</p>
+      </li>
+      <li>
+        <p class="fig">−19%</p>
+        <p>UI latency from the JSP to Angular modernisation I worked on.</p>
+        <p class="src">BMC Software</p>
+      </li>
+      <li>
+        <p class="fig">+10%</p>
+        <p>EHR licence renewals, helped by the HL7 FHIR API integration I delivered.</p>
+        <p class="src">Nextgen Healthcare</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================ migration ============================ -->
+<section class="chapter" id="migration" data-shot="migration" data-caption="Four on-prem racks cutting over to a three-region cluster" aria-labelledby="migration-title">
+  <div class="wrap">
+    <div class="col">
+      <h2 class="title" id="migration-title">Moving a data observability product from on‑prem to AWS.</h2>
+      <p class="lede">
+        At JP Morgan Chase I'm leading the end-to-end migration of Broadsword and
+        guiding a team of three engineers through it.
+      </p>
+      <dl class="facts">
+        <div>
+          <dt>Foundation</dt>
+          <dd>Built the AWS account from scratch in Terraform: VPC, KMS, IAM, and reusable
+            S3 and Databricks-secrets modules, shipped through Jules (Jenkins), Spinnaker and Jib.</dd>
         </div>
-        <div class="row">
-          <dt class="key">Product</dt>
-          <dd class="val">Broadsword</dd>
-          <dd class="sub">Data observability platform</dd>
+        <div>
+          <dt>Data</dt>
+          <dd>Moved on-prem MongoDB to a multi-region MongoDB Atlas cluster on AWS with zero
+            data loss, through a planned cutover. Kerberos gave way to IAM role-based authentication.</dd>
         </div>
-        <div class="row">
-          <dt class="key">Since</dt>
-          <dd class="val">March 2025</dd>
-          <dd class="sub">Glasgow, Scotland</dd>
+        <div>
+          <dt>Services</dt>
+          <dd>Moved four Spring Boot microservices to ECS, one task per service, and designed the
+            hybrid network connectivity to the dependencies that stay on-prem.</dd>
         </div>
       </dl>
     </div>
   </div>
+</section>
 
-  <div class="marquee" aria-hidden="true">
-    <div class="marquee-track">
-      <ul>
-        <li>Java 21</li><li>Spring Boot 3</li><li>Apache Kafka</li><li>AWS</li>
-        <li>Terraform</li><li>MongoDB</li><li>Databricks</li><li>Angular</li>
-        <li>TypeScript</li><li>Docker</li><li>Kubernetes</li><li>PostgreSQL</li>
-      </ul>
-      <ul>
-        <li>Java 21</li><li>Spring Boot 3</li><li>Apache Kafka</li><li>AWS</li>
-        <li>Terraform</li><li>MongoDB</li><li>Databricks</li><li>Angular</li>
-        <li>TypeScript</li><li>Docker</li><li>Kubernetes</li><li>PostgreSQL</li>
-      </ul>
+<!-- ============================ observability ============================ -->
+<section class="chapter" id="observability" data-shot="observe" data-caption="Per-API traffic, drawn live" aria-labelledby="obs-title">
+  <div class="wrap">
+    <div class="col">
+      <h2 class="title" id="obs-title">Systems that report on themselves.</h2>
+      <p class="lede">
+        Moving data is half the job. The other half is being able to see who used it,
+        how much of it came back and how long it took.
+      </p>
+      <dl class="facts">
+        <div>
+          <dt>Event export</dt>
+          <dd>Built an event-export pipeline from first commit to production as the sole engineer,
+            streaming MongoDB data to S3 and Databricks in Avro and Parquet. Databricks pipelines
+            read S3 as an external location.</dd>
+        </div>
+        <div>
+          <dt>Usage and audit</dt>
+          <dd>Built API usage and audit dashboards in Elasticsearch and Kibana Lens for SRE,
+            engineering and business teams: who uses each app, traffic per API, records requested
+            against records returned, and request latency.</dd>
+        </div>
+        <div>
+          <dt>Agentic engineering</dt>
+          <dd>Set up the team's agentic workflow: custom GitHub Copilot agents, skills and prompt
+            templates for planning, implementation, testing and automated PR review, wired into
+            internal MCP servers. About ten engineers now use it as the group standard. I delegate
+            implementation to agents and own the architecture, design decisions, code review and
+            production quality.</dd>
+        </div>
+      </dl>
     </div>
   </div>
 </section>
 
-<!-- ============================ 002 impact ============================ -->
-<section class="section" id="impact" aria-labelledby="impact-h">
-  <div class="shell">
-    <div class="section-head reveal">
-      <p class="key"><b>002</b> &nbsp;/&nbsp; Impact</p>
-    </div>
-    <h2 class="h2 reveal" id="impact-h" style="max-width:22ch;margin-bottom:var(--space-xl)">
-      Numbers I can point at.
-    </h2>
+<!-- ============================ experience ============================ -->
+<section class="chapter chapter-log" id="experience" data-shot="experience" data-caption="The career log, read from the newest offset" aria-labelledby="exp-title">
+  <div class="wrap">
+    <div class="col col-wide">
+      <h2 class="title" id="exp-title">Six years across five companies.</h2>
+      <p class="lede">Newest first. <span class="gl-note">Behind the text, each role is a record on one log, and the one you're reading lights up.</span></p>
 
-    <div class="readout">
-      <div class="readout-row reveal" style="--i:0">
-        <div class="what">
-          <span>End-to-end pipeline processing</span>
-          <span class="where">JP Morgan Chase — 100k events, Java 21 / Spring Boot 3.x</span>
-        </div>
-        <p class="num"><s>45 min</s><i>→</i>17 min</p>
-        <p class="delta">−62%</p>
-      </div>
-
-      <div class="readout-row reveal" style="--i:1">
-        <div class="what">
-          <span>Kanban triage time</span>
-          <span class="where">BMC Software — AMI Strobe</span>
-        </div>
-        <p class="num">−26%</p>
-        <p class="delta is-quiet">2022–23</p>
-      </div>
-
-      <div class="readout-row reveal" style="--i:2">
-        <div class="what">
-          <span>UI latency, JSP → Angular 12 migration</span>
-          <span class="where">BMC Software — AMI Strobe</span>
-        </div>
-        <p class="num">−19%</p>
-        <p class="delta is-quiet">2022–23</p>
-      </div>
-
-      <div class="readout-row reveal" style="--i:3">
-        <div class="what">
-          <span>EHR licence renewals after FHIR integration</span>
-          <span class="where">Nextgen Healthcare — Office EHR</span>
-        </div>
-        <p class="num">+10%</p>
-        <p class="delta is-quiet">2021–22</p>
-      </div>
-
-      <div class="readout-row reveal" style="--i:4">
-        <div class="what">
-          <span>Engineers who adopted my AI dev workflow as standard</span>
-          <span class="where">JP Morgan Chase — Copilot agents, skills, MCP integration</span>
-        </div>
-        <p class="num">~10</p>
-        <p class="delta is-quiet">2025–</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============================ 003 about ============================ -->
-<section class="section" id="about" aria-labelledby="about-h">
-  <div class="shell">
-    <div class="section-head reveal">
-      <p class="key"><b>003</b> &nbsp;/&nbsp; About</p>
-    </div>
-
-    <div class="about-grid">
-      <div class="portrait reveal">
-        <figure>
-          <picture>
-            <source srcset="assets/portrait.webp" type="image/webp">
-            <img src="assets/portrait.jpg" width="540" height="540"
-                 alt="Shubham Thorve" loading="lazy" decoding="async">
-          </picture>
-          <figcaption class="key">Glasgow, UK</figcaption>
-        </figure>
-      </div>
-
-      <div class="about-body reveal" style="--i:1">
-        <h2 class="h2" id="about-h" style="max-width:26ch">
-          I build backends that move a lot of data — and tell you the truth about themselves.
-        </h2>
-        <p class="lead">
-          I'm an Associate Software Engineer II at <strong>JP Morgan Chase</strong> in Glasgow,
-          working on Broadsword, a data observability product. Most of my day is Java 21 and
-          Spring Boot 3 microservices, Kafka topics, and the AWS infrastructure underneath them.
-        </p>
-        <p>
-          Before this: <strong>BMC Software</strong> on AMI Strobe, mainframe performance tooling
-          for z/OS shops. <strong>Nextgen Healthcare</strong> on EHR features and FHIR
-          interoperability. <strong>e-Zest</strong> on a Camunda-driven action engine.
-          <strong>Capgemini</strong> on SAP PI integrations for General Electric. Six years of
-          engineering across five companies, in India and the UK.
-        </p>
-        <p>
-          In 2024 I finished an <strong>MSc in Advanced Computer Science</strong> at the University
-          of Strathclyde with Distinction — machine learning, search-based software engineering,
-          and an Android health app built around Fogg's behaviour change model.
-        </p>
-        <p>
-          The work I care about is the unglamorous kind — finding where a system quietly
-          stalls and making it stop doing that. Most of what I've shipped comes down to
-          throughput, observability, and infrastructure other engineers can build on.
-        </p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============================ 004 experience ============================ -->
-<section class="section" id="experience" aria-labelledby="exp-h">
-  <div class="shell">
-    <div class="section-head reveal">
-      <p class="key"><b>004</b> &nbsp;/&nbsp; Experience</p>
-    </div>
-    <h2 class="h2 reveal" id="exp-h" style="margin-bottom:var(--space-xl)">Where I've worked.</h2>
-
-    <div class="timeline">
-
-      <article class="role is-current reveal">
-        <div class="role-head">
-          <h3>JP Morgan Chase</h3>
-          <p class="key when">Mar 2025 — Present</p>
-        </div>
-        <p class="role-title">
-          Associate Software Engineer II<span class="sep">/</span>Data Observability — Broadsword
-          <span class="sep">/</span>Glasgow, Scotland
-        </p>
-        <ul class="bullets">
-          <li>Diagnosed and eliminated a platform-wide Kafka throughput bottleneck caused by
-              suboptimal consumer resource configuration, cutting end-to-end processing time from
-              ~45 minutes to <strong>17 minutes</strong> across Java 21 / Spring Boot 3.x
-              microservices handling 100k events.</li>
-          <li>Designed and built an event-export pipeline from first commit to production as
-              <strong>sole engineer</strong>, streaming MongoDB data to AWS S3 and Databricks in
-              Avro/Parquet for downstream analytics.</li>
-          <li>Authored the team's Terraform AWS infrastructure repository from the ground up —
-              VPC/KMS/IAM networking, Databricks cluster provisioning, and Spinnaker/Jib CI/CD for
-              a new dedicated AWS account.</li>
-          <li>Built the team's standard AI-assisted development workflow: custom GitHub Copilot
-              agents, skills and prompt templates spanning planning, implementation, testing and
-              automated PR review, with internal MCP server integration. Adopted by
-              <strong>~10 engineers</strong> as group standard practice.</li>
-        </ul>
-      </article>
-
-      <article class="role reveal">
-        <div class="role-head">
-          <h3>BMC Software</h3>
-          <p class="key when">Sept 2022 — Dec 2023</p>
-        </div>
-        <p class="role-title">
-          Product Developer<span class="sep">/</span><a class="lnk" href="https://www.bmc.com/it-solutions/bmc-ami-strobe.html" target="_blank" rel="noopener">BMC AMI Strobe</a>
-          <span class="sep">/</span>Pune, India
-        </p>
-        <ul class="bullets">
-          <li>Reduced Kanban triage time by <strong>26%</strong>, measurably improving issue
-              resolution speed and customer satisfaction.</li>
-          <li>Contributed to the frontend migration from JSP to Angular 12, decreasing UI latency
-              by <strong>19%</strong>, and supported the Java 11 → 17 backend migration for
-              Spring Boot 3.x.</li>
-          <li>Automated release-time help-content updates with Python, removing recurring manual
-              effort every release cycle.</li>
-          <li>Partnered with z/OS developers to design visualisations for product metrics such as
-              CPU usage and measurement execution time, surfacing applications that needed tuning.</li>
-        </ul>
-      </article>
-
-      <article class="role reveal">
-        <div class="role-head">
-          <h3>Nextgen Healthcare</h3>
-          <p class="key when">Mar 2021 — Sept 2022</p>
-        </div>
-        <p class="role-title">
-          Engineer I<span class="sep">/</span><a class="lnk" href="https://www.nextgen.com/solutions/electronic-health-records/small-practices-nextgen-office" target="_blank" rel="noopener">Nextgen Office EHR</a>
-          <span class="sep">/</span>Remote
-        </p>
-        <ul class="bullets">
-          <li>Built features across NextGen Office EHR and the Patient Portal in Java 11 and
-              Angular 12.</li>
-          <li>Developed <strong>MobileRx</strong>, letting practitioners prescribe medications to
-              patients directly from small-screen devices.</li>
-          <li>Delivered FHIR API integration, contributing to a <strong>10% increase</strong> in
-              EHR licence renewals.</li>
-          <li>Implemented Keycloak-based SSO for the FHIR APIs, enabling secure patient login to
-              share FHIR resources across providers like Athena Health and Smile Digital Health.</li>
-          <li>First developer on the team to perform and document the production CI/CD deployment
-              flow.</li>
-        </ul>
-      </article>
-
-      <article class="role reveal">
-        <div class="role-head">
-          <h3>e-Zest Solutions</h3>
-          <p class="key when">Sept 2020 — Mar 2021</p>
-        </div>
-        <p class="role-title">
-          Software Engineer<span class="sep">/</span><a class="lnk" href="https://www.e-zest.com/acti-on-ai-driven-action-engine" target="_blank" rel="noopener">Acti-on — AI-driven action engine</a>
-          <span class="sep">/</span>Pune, India
-        </p>
-        <ul class="bullets">
-          <li>Employed Camunda for process orchestration, executing BPMN-designed workflows and
-              embedding the BPMN environment into Angular for in-app design.</li>
-          <li>Configured Apache Kafka JDBC connectors to listen for events on database tables,
-              triggering BPMN workflows automatically.</li>
-          <li>Built the web application frontend from scratch in Angular 8 with lazy-loading and a
-              reusable component-based architecture.</li>
-          <li>Wrote Python automation for recurring tasks, cutting manual effort across the team.</li>
-        </ul>
-      </article>
-
-      <article class="role reveal">
-        <div class="role-head">
-          <h3>Capgemini</h3>
-          <p class="key when">Sept 2018 — Dec 2019</p>
-        </div>
-        <p class="role-title">
-          Software Engineer<span class="sep">/</span>SAP Process Integration
-          <span class="sep">/</span>Navi Mumbai, India
-        </p>
-        <ul class="bullets">
-          <li>Supported General Electric in managing data transmission across its SAP systems,
-              ensuring accuracy and consistency.</li>
-          <li>Performed data mapping and integration using SAP PI and Java 8, improving data flow
-              and system interoperability.</li>
-          <li>Monitored and troubleshot messages between SAP systems, keeping communication
-              reliable across platforms.</li>
-          <li>Analysed message-transfer logs in the SAP PI monitoring tool, prepared consolidated
-              reports, and escalated critical issues to the responsible teams.</li>
-        </ul>
-      </article>
-
-    </div>
-  </div>
-</section>
-
-<!-- ============================ 005 projects ============================ -->
-<section class="section" id="projects" aria-labelledby="proj-h">
-  <div class="shell">
-    <div class="section-head reveal">
-      <p class="key"><b>005</b> &nbsp;/&nbsp; Projects</p>
-    </div>
-    <h2 class="h2 reveal" id="proj-h" style="margin-bottom:var(--space-xl)">Things I built on my own time.</h2>
-
-    <div class="projects">
-
-      <article class="card card-lead reveal">
-        <div class="card-main">
-          <p class="key"><b>Full-stack</b> &nbsp;·&nbsp; Apr – May 2020</p>
-          <h3>Issue Tracker</h3>
-          <p>
-            A full-stack issue management application — issue creation, tracking, watch
-            mechanisms and role-based access control over JWT, with automated email
-            notifications. Real-time updates are pushed over WebSockets, attachments live in
-            S3, and the whole thing runs on EC2 behind Nginx.
-          </p>
-          <div class="card-links">
-            <a href="https://github.com/thorve-shubham/IssueTrackerFrontend" target="_blank" rel="noopener">Frontend <span class="arw" aria-hidden="true">→</span></a>
-            <a href="https://github.com/thorve-shubham/IssueTrackerBackend" target="_blank" rel="noopener">Backend <span class="arw" aria-hidden="true">→</span></a>
+      <ol class="log">
+        <li class="record" data-record>
+          <div class="record-meta">
+            <span class="offset">offset 4</span>
+            <span>Mar 2025 – now</span>
+            <span>Glasgow</span>
           </div>
-        </div>
-        <div class="card-spec">
-          <p class="key">Stack</p>
-          <ul class="tags">
-            <li>Node.js</li><li>Express</li><li>Angular</li><li>MongoDB</li>
-            <li>Socket.IO</li><li>AWS S3</li><li>EC2</li><li>Nginx</li>
-            <li>JWT</li><li>Webpack</li><li>ESLint</li>
-          </ul>
-        </div>
-      </article>
-
-      <div class="project-pair">
-        <article class="card reveal">
-          <p class="key"><b>Full-stack</b> &nbsp;·&nbsp; May – Jun 2020</p>
-          <h3>Expense Splitter</h3>
-          <p>
-            Group expense tracking and settlement. Users form groups, log shared expenses and
-            settle up; logged-in members get real-time WebSocket notifications while everyone
-            else gets email. Deployed on EC2 with Nginx, domain managed through Route 53.
-          </p>
-          <ul class="tags">
-            <li>Node.js</li><li>Express</li><li>Angular</li><li>MongoDB</li><li>Route 53</li>
-          </ul>
-          <div class="card-links">
-            <a href="https://github.com/thorve-shubham/BillSplitterFontend" target="_blank" rel="noopener">Frontend <span class="arw" aria-hidden="true">→</span></a>
-            <a href="https://github.com/thorve-shubham/BillSplitterBackend" target="_blank" rel="noopener">Backend <span class="arw" aria-hidden="true">→</span></a>
+          <div class="record-body">
+            <h3>JP Morgan Chase</h3>
+            <p class="role">Associate Software Engineer II, Broadsword data observability product</p>
+            <ul>
+              <li>Leading the on-prem to AWS migration and guiding three engineers: Terraform account
+                foundation, MongoDB to multi-region Atlas, four services onto ECS.</li>
+              <li>Fixed a platform-wide Kafka consumer bottleneck: 100,000 events now take 17 minutes,
+                down from about 45.</li>
+              <li>Built the event-export pipeline to S3 and Databricks, the API usage and audit
+                dashboards, and the team's agentic engineering workflow.</li>
+            </ul>
           </div>
+        </li>
+
+        <li class="record" data-record>
+          <div class="record-meta">
+            <span class="offset">offset 3</span>
+            <span>Sep 2022 – Dec 2023</span>
+            <span>Pune</span>
+          </div>
+          <div class="record-body">
+            <h3>BMC Software</h3>
+            <p class="role">Product Developer, <a href="https://www.bmc.com/it-solutions/bmc-ami-strobe.html" target="_blank" rel="noopener">BMC AMI Strobe</a></p>
+            <ul>
+              <li>Cut Kanban triage time by 26%, which sped up issue resolution and lifted customer satisfaction.</li>
+              <li>Worked on the UI modernisation from JSP to Angular, which cut UI latency by 19%, and moved
+                the backend from Java 11 to Java 17 and Spring Boot 3.</li>
+              <li>Automated the release-time help-content updates with Python scripts.</li>
+              <li>Designed performance visualisations with z/OS engineers, such as CPU usage and measurement
+                execution time, so customers could see which applications needed tuning.</li>
+            </ul>
+          </div>
+        </li>
+
+        <li class="record" data-record>
+          <div class="record-meta">
+            <span class="offset">offset 2</span>
+            <span>Mar 2021 – Sep 2022</span>
+            <span>Remote</span>
+          </div>
+          <div class="record-body">
+            <h3>Nextgen Healthcare</h3>
+            <p class="role">Engineer I, <a href="https://www.nextgen.com/solutions/electronic-health-records/small-practices-nextgen-office" target="_blank" rel="noopener">Nextgen Office EHR</a></p>
+            <ul>
+              <li>Built and shipped features for Office EHR and the Patient Portal in Java 11 and Angular.</li>
+              <li>Developed MobileRx, mobile-responsive e-prescribing that lets practitioners prescribe from their phones.</li>
+              <li>Delivered the HL7 FHIR API integration that contributed to a 10% rise in EHR licence renewals.</li>
+              <li>Implemented Keycloak SSO for the FHIR APIs, so patients can securely share records with
+                providers such as Athenahealth and Smile Digital Health.</li>
+              <li>First developer on the team to run the end-to-end CI/CD release flow, and owned production deployments.</li>
+            </ul>
+          </div>
+        </li>
+
+        <li class="record" data-record>
+          <div class="record-meta">
+            <span class="offset">offset 1</span>
+            <span>Sep 2020 – Mar 2021</span>
+            <span>Pune</span>
+          </div>
+          <div class="record-body">
+            <h3>e-Zest Solutions</h3>
+            <p class="role">Software Engineer, <a href="https://www.e-zest.com/acti-on-ai-driven-action-engine" target="_blank" rel="noopener">Acti-on, an AI-driven action engine</a></p>
+            <ul>
+              <li>Orchestrated business workflows with Camunda BPMN and embedded the BPMN modeller in the
+                Angular app, so workflows could be designed in-app.</li>
+              <li>Configured Kafka Connect JDBC source connectors that turn database table events into
+                automatically triggered workflows.</li>
+              <li>Built the web frontend from scratch in Angular, with lazy loading and reusable components.</li>
+            </ul>
+          </div>
+        </li>
+
+        <li class="record" data-record>
+          <div class="record-meta">
+            <span class="offset">offset 0</span>
+            <span>Sep 2018 – Dec 2019</span>
+            <span>Navi Mumbai</span>
+          </div>
+          <div class="record-body">
+            <h3>Capgemini</h3>
+            <p class="role">Software Engineer, SAP integration for General Electric</p>
+            <ul>
+              <li>Built data mappings across GE's SAP systems with SAP PI and Java 8, keeping data exchange
+                accurate and consistent.</li>
+              <li>Monitored and fixed failing message flows between SAP systems, and traced root causes
+                through SAP PI logs into reports for the owning teams.</li>
+            </ul>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ projects ============================ -->
+<section class="chapter" id="projects" data-shot="projects" data-caption="Events at rest" aria-labelledby="proj-title">
+  <div class="wrap">
+    <div class="col col-wide">
+      <h2 class="title" id="proj-title">Built on my own time.</h2>
+      <ul class="projects">
+        <li class="project">
+          <div class="project-head">
+            <h3>Issue Tracker</h3>
+            <p class="when">Apr – May 2020</p>
+          </div>
+          <p>A full-stack issue tracker with watchers and role-based access over JWT. Updates arrive in
+            real time over WebSockets, watchers get email, attachments live in S3, and it ran on EC2
+            behind an Nginx reverse proxy.</p>
+          <p class="stack">Node.js, Express, Angular, MongoDB, Socket.IO, S3, EC2, Nginx</p>
+          <p class="links">
+            <a href="https://github.com/thorve-shubham/IssueTrackerFrontend" target="_blank" rel="noopener">Frontend code</a>
+            <a href="https://github.com/thorve-shubham/IssueTrackerBackend" target="_blank" rel="noopener">Backend code</a>
+          </p>
+        </li>
+        <li class="project">
+          <div class="project-head">
+            <h3>Expense Splitter</h3>
+            <p class="when">May – Jun 2020</p>
+          </div>
+          <p>Groups track, split and settle shared expenses. Members get in-app notifications over
+            WebSockets and email when they're offline. Deployed on EC2 with Nginx, with a custom domain
+            on Route 53.</p>
+          <p class="stack">Node.js, Express, Angular, MongoDB, WebSockets, EC2, Route 53</p>
+          <p class="links">
+            <a href="https://github.com/thorve-shubham/BillSplitterFontend" target="_blank" rel="noopener">Frontend code</a>
+            <a href="https://github.com/thorve-shubham/BillSplitterBackend" target="_blank" rel="noopener">Backend code</a>
+          </p>
+        </li>
+        <li class="project">
+          <div class="project-head">
+            <h3>Weight-loss companion</h3>
+            <p class="when">MSc, 2024</p>
+          </div>
+          <p>An Android health app that tracks calories and uses the phone's sensors: the pedometer
+            for steps, location for geofencing and the Google Sleep API for timely nudges, all designed
+            around Fogg's behaviour model.</p>
+          <p class="stack">Kotlin, Jetpack Compose, Android sensors, Google Sleep API</p>
+          <p class="links">
+            <a href="https://github.com/thorve-shubham/Weight-Loss-Application" target="_blank" rel="noopener">Code on GitHub</a>
+          </p>
+        </li>
+      </ul>
+      <p class="paper">
+        Also published: <a href="https://ijcrt.org/papers/IJCRT_189335.pdf" target="_blank" rel="noopener">Dictionary
+        Application with Speech Recognition and Speech Synthesis</a>, my final-year paper (IJCRT, 2018).
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ skills ============================ -->
+<section class="chapter chapter-short" id="skills" data-shot="skills" data-caption="Events at rest" aria-labelledby="skills-title">
+  <div class="wrap">
+    <div class="col col-wide">
+      <h2 class="title" id="skills-title">Tools I reach for.</h2>
+      <dl class="skills">
+        <div><dt>Backend</dt><dd>Java 21, Spring Boot 3, microservices, event-driven architecture, Apache Kafka, REST APIs, Node.js, Python</dd></div>
+        <div><dt>Frontend</dt><dd>React, Angular, TypeScript, JavaScript, HTML, CSS, Socket.IO</dd></div>
+        <div><dt>Cloud and delivery</dt><dd>AWS (ECS, S3, IAM, KMS, VPC, EC2), Terraform, Databricks, Docker, Kubernetes, Jenkins, Jules, Spinnaker, Jib</dd></div>
+        <div><dt>Observability</dt><dd>Elasticsearch, Kibana and Kibana Lens</dd></div>
+        <div><dt>Data</dt><dd>MongoDB and MongoDB Atlas, PostgreSQL, MySQL, Oracle, SQL and NoSQL, vector search, Avro, Parquet</dd></div>
+        <div><dt>AI engineering</dt><dd>Agentic development, GitHub Copilot agent mode, Claude, custom agents, MCP, prompt engineering, skills and instructions</dd></div>
+        <div><dt>Practice</dt><dd>TDD, JUnit, Mockito, design patterns, Agile</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ education ============================ -->
+<section class="chapter chapter-short" id="education" data-shot="education" data-caption="Events at rest" aria-labelledby="edu-title">
+  <div class="wrap">
+    <div class="col col-wide">
+      <h2 class="title" id="edu-title">Education.</h2>
+      <div class="edu">
+        <article>
+          <h3>MSc Advanced Computer Science, with Distinction</h3>
+          <p class="meta">University of Strathclyde, Glasgow. Jan – Dec 2024.</p>
+          <p>Machine learning and deep learning with scikit-learn, TensorFlow transfer learning and
+            PyTorch. Search-based software engineering, solving single- and multi-objective problems with
+            hill-climbing and genetic algorithms in DEAP. An Android health app in Kotlin and Jetpack Compose.</p>
         </article>
-
-        <article class="card reveal" style="--i:1">
-          <p class="key"><b>Android</b> &nbsp;·&nbsp; MSc, 2024</p>
-          <h3>Weight-Loss Companion</h3>
-          <p>
-            A health application that tracks calories and leans on device sensors to do it —
-            pedometer for step count, location for geofencing, and the Google Sleep API for
-            real-time nudges. Behaviour design follows Fogg's behaviour change model.
-          </p>
-          <ul class="tags">
-            <li>Kotlin</li><li>Jetpack Compose</li><li>Sensors</li><li>Geofencing</li><li>Sleep API</li>
-          </ul>
-          <div class="card-links">
-            <a href="https://github.com/thorve-shubham/Weight-Loss-Application" target="_blank" rel="noopener">Repository <span class="arw" aria-hidden="true">→</span></a>
-          </div>
+        <article>
+          <h3>BE Computer Engineering, 2:1</h3>
+          <p class="meta">Pune University. 2014 – 2018.</p>
+          <p>Operating systems, object-oriented programming, databases and J2EE web development, applied
+            to a grocery management app in third year. A three-month full-stack programme at Zensar
+            Solutions in Java, JavaScript, jQuery and Oracle. A published final-year paper.</p>
         </article>
       </div>
-
-      <div class="paper reveal">
-        <p class="cite">
-          <em>Dictionary Application with Speech Recognition and Speech Synthesis</em> —
-          IJCRT, 2018. Final-year paper on a speech-driven dictionary combining recognition
-          and synthesis.
-        </p>
-        <a class="btn btn-ghost btn-sm" href="https://ijcrt.org/papers/IJCRT_189335.pdf" target="_blank" rel="noopener">
-          Read paper <span class="arw" aria-hidden="true">→</span>
-        </a>
-      </div>
-
     </div>
   </div>
 </section>
 
-<!-- ============================ 006 skills ============================ -->
-<section class="section" id="skills" aria-labelledby="skills-h">
-  <div class="shell">
-    <div class="section-head reveal">
-      <p class="key"><b>006</b> &nbsp;/&nbsp; Skills</p>
-    </div>
-    <h2 class="h2 reveal" id="skills-h" style="margin-bottom:var(--space-xl)">What I work with.</h2>
-
-    <dl class="skills">
-      <div class="reveal" style="--i:0">
-        <dt class="key">Backend</dt>
-        <dd><b>Java 21</b>, Spring Boot 3, microservices, <b>Apache Kafka</b>, Node.js, Python, REST</dd>
-      </div>
-      <div class="reveal" style="--i:1">
-        <dt class="key">Frontend</dt>
-        <dd><b>Angular 12+</b>, React, TypeScript, JavaScript, Socket.IO, HTML, CSS, jQuery</dd>
-      </div>
-      <div class="reveal" style="--i:2">
-        <dt class="key">Cloud &amp; infra</dt>
-        <dd><b>AWS</b>, Terraform, Docker, Kubernetes, CI/CD, Spinnaker, Jib, Databricks, Nginx</dd>
-      </div>
-      <div class="reveal" style="--i:3">
-        <dt class="key">Data</dt>
-        <dd>PostgreSQL, MySQL, Oracle, <b>MongoDB</b>, SQL &amp; NoSQL, vector search, Avro, Parquet</dd>
-      </div>
-      <div class="reveal" style="--i:4">
-        <dt class="key">Testing &amp; practice</dt>
-        <dd>TDD, JUnit, Mockito, design patterns, Agile</dd>
-      </div>
-      <div class="reveal" style="--i:5">
-        <dt class="key">AI tooling</dt>
-        <dd><b>GitHub Copilot</b> custom agents, skills, prompt templates, MCP server integration</dd>
-      </div>
-    </dl>
-  </div>
-</section>
-
-<!-- ============================ 007 education ============================ -->
-<section class="section" id="education" aria-labelledby="edu-h">
-  <div class="shell">
-    <div class="section-head reveal">
-      <p class="key"><b>007</b> &nbsp;/&nbsp; Education</p>
-    </div>
-    <h2 class="h2 reveal" id="edu-h" style="margin-bottom:var(--space-xl)">Where I studied.</h2>
-
-    <div class="edu">
-      <div class="edu-item reveal">
-        <p class="key">Jan 2024 — Dec 2024 &nbsp;·&nbsp; Glasgow, UK</p>
-        <h3>MSc Advanced Computer Science</h3>
-        <p class="school">University of Strathclyde</p>
-        <p class="grade">Distinction</p>
-        <ul class="bullets">
-          <li>Built machine learning and deep learning models with scikit-learn, transfer learning
-              in TensorFlow, and PyTorch for regression and classification problems.</li>
-          <li>Studied search-based software engineering, solving single- and multi-objective
-              problems with climber and genetic algorithms in Python and DEAP.</li>
-          <li>Built an Android health application in Kotlin and Jetpack Compose around Fogg's
-              behaviour change model.</li>
-        </ul>
-      </div>
-
-      <div class="edu-item reveal" style="--i:1">
-        <p class="key">Jun 2014 — May 2018 &nbsp;·&nbsp; Pune, India</p>
-        <h3>BE Computer Engineering</h3>
-        <p class="school">Pune University</p>
-        <p class="grade">2:1</p>
-        <ul class="bullets">
-          <li>Foundations in operating systems, object-oriented programming, database management
-              and J2EE web development — applied to a grocery management application in third year.</li>
-          <li>Completed an intensive three-month full-stack programme at Zensar Solutions
-              building web applications in Java, JavaScript, jQuery and Oracle.</li>
-          <li>Published a final-year paper on a dictionary application with speech recognition and
-              speech synthesis.</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============================ 008 contact ============================ -->
-<section class="section" id="contact" aria-labelledby="contact-h">
-  <div class="shell">
-    <div class="section-head reveal">
-      <p class="key"><b>008</b> &nbsp;/&nbsp; Contact</p>
-    </div>
-
-    <h2 class="h2 reveal" id="contact-h" style="max-width:24ch;margin-bottom:var(--space-md)">
-      Open to interesting backend and platform work.
-    </h2>
-    <p class="prose reveal" style="margin-bottom:var(--space-lg)">
-      The fastest way to reach me is email. I read everything.
-    </p>
-
-    <a class="contact-mail reveal" href="mailto:thorveshubham@gmail.com">thorveshubham@gmail.com</a>
-
-    <div class="contact-meta reveal">
-      <div>
-        <p class="key">Location</p>
-        <span>Glasgow, United Kingdom</span>
-      </div>
-      <div>
-        <p class="key">LinkedIn</p>
-        <a class="lnk" href="https://www.linkedin.com/in/shubham-thorve/" target="_blank" rel="noopener">shubham-thorve</a>
-      </div>
-      <div>
-        <p class="key">GitHub</p>
-        <a class="lnk" href="https://github.com/thorve-shubham" target="_blank" rel="noopener">thorve-shubham</a>
-      </div>
-      <div>
-        <p class="key">LeetCode</p>
-        <a class="lnk" href="https://leetcode.com/u/thorveshubham/" target="_blank" rel="noopener">thorveshubham</a>
-      </div>
-      <div>
-        <p class="key">Résumé</p>
-        <a class="lnk" href="assets/Shubham-Thorve-Resume.pdf">PDF <span class="arw arw--dn" aria-hidden="true">↓</span></a>
-      </div>
+<!-- ============================ contact ============================ -->
+<section class="chapter contact" id="contact" data-shot="contact" data-caption="All six partitions draining into one inbox" aria-labelledby="contact-title">
+  <div class="wrap">
+    <div class="col">
+      <h2 class="title" id="contact-title">Open to interesting backend and platform work.</h2>
+      <p class="lede">Email is the fastest way to reach me. I read everything.</p>
+      <a class="mail" href="mailto:thorveshubham@gmail.com">thorveshubham<wbr>@gmail.com</a>
+      <ul class="elsewhere">
+        <li><a href="https://www.linkedin.com/in/shubham-thorve/" target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a href="https://github.com/thorve-shubham" target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href="https://leetcode.com/u/thorveshubham/" target="_blank" rel="noopener">LeetCode</a></li>
+        <li><a href="assets/Shubham-Thorve-Resume.pdf">Résumé (PDF)</a></li>
+      </ul>
     </div>
   </div>
 </section>
 
 </main>
 
-<!-- ============================ footer ============================ -->
-<footer class="footer">
-  <div class="shell footer-inner">
-    <p class="key">© 2026 Shubham Thorve</p>
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <p>Built by hand: HTML, CSS and a WebGL scene written from scratch. No framework, no build step.
+      The scene adapts to your device, stops when you look away, and everything on the page works without it.</p>
+    <p>© 2026 Shubham Thorve <button class="foot-motion" type="button" data-motion>Pause motion</button></p>
   </div>
 </footer>
 
-<script src="js/site.js"></script>
+<!-- The scene reports on itself. -->
+<div class="hud" role="group" aria-label="Background animation">
+  <p class="hud-caption" data-hud="caption">Six Kafka partitions streaming events downstream</p>
+  <p class="hud-stats" aria-hidden="true">
+    <span class="hud-live"></span><span data-hud="fps">60</span> fps
+    <span data-hud="points">64k</span> points
+    <span data-hud="tier">high</span>
+  </p>
+  <button class="hud-btn" type="button" data-motion>Pause motion</button>
+</div>
 
 <script type="application/ld+json">
 {
@@ -591,23 +463,20 @@
   "name": "Shubham Prakash Thorve",
   "alternateName": "Shubham Thorve",
   "jobTitle": "Associate Software Engineer II",
-  "description": "Full-stack software engineer working on data observability platforms. Java, Spring Boot, Apache Kafka, AWS, Angular.",
+  "description": "Full-stack software engineer working on event-driven systems and data observability. Java 21, Spring Boot 3, Apache Kafka, AWS, Terraform.",
   "url": "https://thorve-shubham.github.io/",
   "image": "https://thorve-shubham.github.io/assets/portrait.jpg",
   "email": "mailto:thorveshubham@gmail.com",
   "worksFor": { "@type": "Organization", "name": "JP Morgan Chase" },
-  "address": {
-    "@type": "PostalAddress",
-    "addressLocality": "Glasgow",
-    "addressCountry": "GB"
-  },
+  "address": { "@type": "PostalAddress", "addressLocality": "Glasgow", "addressCountry": "GB" },
   "alumniOf": [
     { "@type": "CollegeOrUniversity", "name": "University of Strathclyde" },
     { "@type": "CollegeOrUniversity", "name": "Pune University" }
   ],
   "knowsAbout": [
-    "Java", "Spring Boot", "Apache Kafka", "Microservices", "AWS", "Terraform",
-    "Angular", "TypeScript", "MongoDB", "PostgreSQL", "Docker", "Kubernetes"
+    "Java", "Spring Boot", "Apache Kafka", "Event-driven architecture", "Microservices",
+    "AWS", "Terraform", "MongoDB Atlas", "Databricks", "Elasticsearch", "Kibana",
+    "React", "Angular", "TypeScript", "Model Context Protocol", "GitHub Copilot"
   ],
   "sameAs": [
     "https://github.com/thorve-shubham",
@@ -616,6 +485,5 @@
   ]
 }
 </script>
-
 </body>
 </html>
